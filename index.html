@@ -547,7 +547,7 @@ svg{display:block}
 .list-card-icon.neg{background:#fff0f4;color:#e14e79}
 .list-card-body{flex:1;min-width:0}
 .list-card-name{font-weight:900;font-size:14px}
-.list-card-meta{font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.owned-count{margin-top:8px;font-size:11px;font-weight:900;color:#5148c8;background:#f0efff;border-radius:10px;padding:4px 8px;display:inline-block}.inv-qty{margin-left:auto;align-self:center;font-weight:950;font-size:18px;color:#5148c8;background:#f0efff;border-radius:12px;padding:6px 12px;min-width:44px;text-align:center}.buy:disabled{opacity:.5;cursor:not-allowed}.list-card-meta{font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .list-card-actions{display:flex;gap:6px;flex:none}
 .icon-btn{border:1px solid var(--line);background:#fff;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--muted);transition:.15s;flex:none}
 .icon-btn .icon{width:15px;height:15px}
@@ -1302,7 +1302,7 @@ const I18N = {
     no_movements2:'Todavía no hay movimientos.', market_title:'Mercado', market_no_class:'Todavía no perteneces a ninguna aula.',
     market_sub:'Utiliza tus puntos para desbloquear experiencias y personalizaciones.', aula_label:'Aula:', points_available_label:'Puntos disponibles:',
     tab_featured:'Destacados', tab_skins:'Skins', tab_rewards:'Recompensas', nothing_here:'Nada por aquí todavía.',
-    already_have:'Ya la tienes', redeem_btn:'Canjear', buy_btn:'Comprar', reward_redeemed_toast:'Recompensa canjeada', skin_unlocked_toast:'Skin desbloqueada',
+    already_have:'Ya la tienes', you_have:'Tienes', quantity_word:'Cantidad', redeem_btn:'Canjear', buy_btn:'Comprar', reward_redeemed_toast:'Recompensa canjeada', skin_unlocked_toast:'Skin desbloqueada',
     tab_shop:'Tienda', my_rewards_panel:'Mis recompensas', no_redeemed:'Todavía no has canjeado ninguna recompensa en esta clase.',
     choose_avatar_label:'Elige tu avatar', none_label:'Ninguno', no_owned_slot:'Todavía no has desbloqueado nada aquí — consíguelo en la Tienda de tu clase.'
   },
@@ -1414,7 +1414,7 @@ const I18N = {
     no_movements2:'No activity yet.', market_title:'Market', market_no_class:"You don't belong to any classroom yet.",
     market_sub:'Use your points to unlock experiences and personalizations.', aula_label:'Classroom:', points_available_label:'Available points:',
     tab_featured:'Featured', tab_skins:'Skins', tab_rewards:'Rewards', nothing_here:'Nothing here yet.',
-    already_have:'You already have it', redeem_btn:'Redeem', buy_btn:'Buy', reward_redeemed_toast:'Reward redeemed', skin_unlocked_toast:'Skin unlocked',
+    already_have:'You already have it', you_have:'You have', quantity_word:'Quantity', redeem_btn:'Redeem', buy_btn:'Buy', reward_redeemed_toast:'Reward redeemed', skin_unlocked_toast:'Skin unlocked',
     tab_shop:'Shop', my_rewards_panel:'My rewards', no_redeemed:"You haven't redeemed any reward in this class yet.",
     choose_avatar_label:'Choose your avatar', none_label:'None', no_owned_slot:'Nothing unlocked here yet — get it from your class Shop.'
   }
@@ -1653,7 +1653,7 @@ async function loadMyClasses(){
 const PREVIEW_POINTS = 500;
 function startStudentPreview(){
   if(!state.myClasses.length) return toast('Crea primero un aula para probarla como alumno');
-  state.preview = { points:{}, ownedM:new Set(), ownedA:new Set(), neae:false };
+  state.preview = { points:{}, ownedM:new Map(), ownedA:new Set(), neae:false };
   document.getElementById('studentAvatarSm').innerHTML = avatarImgHTML(state.profile.equipped);
   document.getElementById('studentUserName').textContent = state.profile.name;
   document.getElementById('studentUserRole').textContent = 'Alumno · modo prueba';
@@ -2473,17 +2473,18 @@ async function renderStudentClassDetail(classId){
   const [{data:market},{data:avatars},{data:myMarketInv},{data:myAvInv},{data:log}] = await Promise.all([
     sb.from('market_items').select('*').eq('class_id',classId),
     sb.from('avatar_items').select('*').eq('class_id',classId),
-    state.preview ? { data:[...state.preview.ownedM].map(item_id=>({item_id})) } : sb.from('student_market_inventory').select('item_id').eq('student_id',state.profile.id),
+    state.preview ? { data:[...state.preview.ownedM].map(([item_id,quantity])=>({item_id,quantity})) } : sb.from('student_market_inventory').select('item_id,quantity').eq('student_id',state.profile.id),
     state.preview ? { data:[...state.preview.ownedA].map(item_id=>({item_id})) } : sb.from('student_avatar_inventory').select('item_id').eq('student_id',state.profile.id),
     state.preview ? { data:[] } : sb.from('points_log').select('*').eq('class_id',classId).eq('student_id',state.profile.id).order('created_at',{ascending:false}).limit(50)
   ]);
+  const total=cls?cls.points||0:0;
   const marketList=market||[], avatarList=(avatars||[]).filter(a=>a.en_tienda!==false);
-  const ownedM=new Set((myMarketInv||[]).map(x=>x.item_id));
+  const ownedM=new Map((myMarketInv||[]).filter(x=>(x.quantity??1)>0).map(x=>[x.item_id,x.quantity??1]));
   const ownedA=new Set((myAvInv||[]).map(x=>x.item_id));
   const redeemedItems=marketList.filter(m=>ownedM.has(m.id));
 
   function cardMarket(m){
-    return `<article class="product"><div class="product-art b"><div class="product-icon">${ICON('i-gift')}</div></div><div class="product-name">${m.name}</div><div class="product-meta"><span class="price">${m.cost} ${t('word_points')}</span><button class="buy" ${ownedM.has(m.id)?'disabled':''} onclick="buyMarket('${m.id}')">${ownedM.has(m.id)?t('already_have'):t('redeem_btn')}</button></div></article>`;
+    return `<article class="product"><div class="product-art b"><div class="product-icon">${ICON('i-gift')}</div></div><div class="product-name">${m.name}</div><div class="product-meta"><span class="price">${m.cost} ${t('word_points')}</span><button class="buy" ${total<m.cost?'disabled':''} onclick="buyMarket('${m.id}')">${t('redeem_btn')}</button></div>${ownedM.has(m.id)?`<div class="owned-count">${t('you_have')} ×${ownedM.get(m.id)}</div>`:''}</article>`;
   }
   function cardAvatar(a){
     const eq=avatarItemPreviewEq(a);
@@ -2497,8 +2498,7 @@ async function renderStudentClassDetail(classId){
     else items=marketList.map(cardMarket);
     return items.join('') || `<div class="empty-note">${t('nothing_here')}</div>`;
   }
-  const redeemedRows=redeemedItems.map(m=>`<div class="list-card"><div class="list-card-icon">${ICON('i-gift')}</div><div class="list-card-body"><div class="list-card-name">${m.name}</div><div class="list-card-meta"><span class="pill">${m.cost} pts</span></div></div></div>`).join('')||`<div class="empty-note">${t('no_redeemed')}</div>`;
-  const total=cls?cls.points||0:0;
+  const redeemedRows=redeemedItems.map(m=>`<div class="list-card"><div class="list-card-icon">${ICON('i-gift')}</div><div class="list-card-body"><div class="list-card-name">${m.name}</div><div class="list-card-meta"><span class="pill">${m.cost} pts</span></div></div><div class="inv-qty" title="${t('quantity_word')}">×${ownedM.get(m.id)}</div></div>`).join('')||`<div class="empty-note">${t('no_redeemed')}</div>`;
 
   const heroHtml=classHeroHTML(cls,{
     back:`<button class="btn btn-light" onclick="showDashboard('student','classes')">${ICON('i-back')} ${t('my_classes_student')}</button>`,
@@ -2541,7 +2541,8 @@ async function previewBuy(table, itemId, setKey, okMsg){
   const cost=item?item.cost||0:0;
   if(state.preview.points[cid] < cost) return toast('No tienes puntos suficientes');
   state.preview.points[cid] -= cost;
-  state.preview[setKey].add(itemId);
+  if(setKey==='ownedM') state.preview.ownedM.set(itemId,(state.preview.ownedM.get(itemId)||0)+1);
+  else state.preview[setKey].add(itemId);
   toast(okMsg+' (modo prueba: no se guarda)');
   await loadMyClasses(); renderStudentClassDetail(cid);
 }
