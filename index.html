@@ -547,7 +547,7 @@ svg{display:block}
 .list-card-icon.neg{background:#fff0f4;color:#e14e79}
 .list-card-body{flex:1;min-width:0}
 .list-card-name{font-weight:900;font-size:14px}
-.owned-count{margin-top:8px;font-size:11px;font-weight:900;color:#5148c8;background:#f0efff;border-radius:10px;padding:4px 8px;display:inline-block}.inv-qty{margin-left:auto;align-self:center;font-weight:950;font-size:18px;color:#5148c8;background:#f0efff;border-radius:12px;padding:6px 12px;min-width:44px;text-align:center}.buy:disabled{opacity:.5;cursor:not-allowed}.list-card-meta{font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tab-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#e0446b;color:#fff;font-size:11px;font-weight:900}.use-status{font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px}.use-status.pendiente{background:#fff4dc;color:#a86a00}.use-status.hecho{background:#e4f7ec;color:#1f8a4c}.use-status.devuelto{background:#eef0f5;color:#6f7689}.pending-box{border:1px solid #ffe2a8;background:#fffaf0;border-radius:18px;padding:14px 14px 4px;margin-bottom:18px}.pending-box h3{margin:0 0 2px;font-size:16px}.owned-count{margin-top:8px;font-size:11px;font-weight:900;color:#5148c8;background:#f0efff;border-radius:10px;padding:4px 8px;display:inline-block}.inv-qty{margin-left:auto;align-self:center;font-weight:950;font-size:18px;color:#5148c8;background:#f0efff;border-radius:12px;padding:6px 12px;min-width:44px;text-align:center}.buy:disabled{opacity:.5;cursor:not-allowed}.list-card-meta{font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .list-card-actions{display:flex;gap:6px;flex:none}
 .icon-btn{border:1px solid var(--line);background:#fff;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--muted);transition:.15s;flex:none}
 .icon-btn .icon{width:15px;height:15px}
@@ -1302,7 +1302,7 @@ const I18N = {
     no_movements2:'Todavía no hay movimientos.', market_title:'Mercado', market_no_class:'Todavía no perteneces a ninguna aula.',
     market_sub:'Utiliza tus puntos para desbloquear experiencias y personalizaciones.', aula_label:'Aula:', points_available_label:'Puntos disponibles:',
     tab_featured:'Destacados', tab_skins:'Skins', tab_rewards:'Recompensas', nothing_here:'Nada por aquí todavía.',
-    already_have:'Ya la tienes', you_have:'Tienes', quantity_word:'Cantidad', redeem_btn:'Canjear', buy_btn:'Comprar', reward_redeemed_toast:'Recompensa canjeada', skin_unlocked_toast:'Skin desbloqueada',
+    already_have:'Ya la tienes', you_have:'Tienes', quantity_word:'Cantidad', use_btn:'Usar', use_confirm_t:'Usar recompensa', use_confirm_p:'Vas a usar <b>{name}</b>. Se te restará 1 unidad y tu profesor recibirá el aviso.', use_confirm_yes:'Sí, usarla', cancel_btn:'Cancelar', used_toast:'Recompensa usada: tu profesor ya lo sabe', recent_uses:'Usadas recientemente', use_pending:'Pendiente', use_done:'Hecha', use_returned:'Devuelta', pending_uses_t:'Pendientes de aplicar', pending_uses_p:'Recompensas que tu alumnado ha decidido usar.', mark_done_btn:'Hecho', return_btn:'Devolver', use_done_toast:'Marcada como hecha', use_returned_toast:'Unidad devuelta al alumno', rewards_tab_hint:'pendientes', redeem_btn:'Canjear', buy_btn:'Comprar', reward_redeemed_toast:'Recompensa canjeada', skin_unlocked_toast:'Skin desbloqueada',
     tab_shop:'Tienda', my_rewards_panel:'Mis recompensas', no_redeemed:'Todavía no has canjeado ninguna recompensa en esta clase.',
     choose_avatar_label:'Elige tu avatar', none_label:'Ninguno', no_owned_slot:'Todavía no has desbloqueado nada aquí — consíguelo en la Tienda de tu clase.'
   },
@@ -1414,7 +1414,7 @@ const I18N = {
     no_movements2:'No activity yet.', market_title:'Market', market_no_class:"You don't belong to any classroom yet.",
     market_sub:'Use your points to unlock experiences and personalizations.', aula_label:'Classroom:', points_available_label:'Available points:',
     tab_featured:'Featured', tab_skins:'Skins', tab_rewards:'Rewards', nothing_here:'Nothing here yet.',
-    already_have:'You already have it', you_have:'You have', quantity_word:'Quantity', redeem_btn:'Redeem', buy_btn:'Buy', reward_redeemed_toast:'Reward redeemed', skin_unlocked_toast:'Skin unlocked',
+    already_have:'You already have it', you_have:'You have', quantity_word:'Quantity', use_btn:'Use', use_confirm_t:'Use reward', use_confirm_p:'You are about to use <b>{name}</b>. One unit will be taken and your teacher will be notified.', use_confirm_yes:'Yes, use it', cancel_btn:'Cancel', used_toast:'Reward used: your teacher has been notified', recent_uses:'Recently used', use_pending:'Pending', use_done:'Done', use_returned:'Returned', pending_uses_t:'Pending to apply', pending_uses_p:'Rewards your students have chosen to use.', mark_done_btn:'Done', return_btn:'Return', use_done_toast:'Marked as done', use_returned_toast:'Unit returned to the student', rewards_tab_hint:'pending', redeem_btn:'Redeem', buy_btn:'Buy', reward_redeemed_toast:'Reward redeemed', skin_unlocked_toast:'Skin unlocked',
     tab_shop:'Shop', my_rewards_panel:'My rewards', no_redeemed:"You haven't redeemed any reward in this class yet.",
     choose_avatar_label:'Choose your avatar', none_label:'None', no_owned_slot:'Nothing unlocked here yet — get it from your class Shop.'
   }
@@ -2106,13 +2106,15 @@ async function renderClassDetail(classId){
   state.teacherClassId=classId;
   const activeTab=state.teacherClassTab||'students';
   const cls = state.myClasses.find(x=>x.id===classId);
-  const [{data:members},{data:behaviors},{data:market},{data:avatars},{data:log}] = await Promise.all([
+  const [{data:members},{data:behaviors},{data:market},{data:avatars},{data:log},{data:_pu}] = await Promise.all([
     sb.from('class_members').select('student_id,points,neae,profiles(name,alias,avatar_emoji,equipped)').eq('class_id',classId),
     sb.from('behaviors').select('*').eq('class_id',classId),
     sb.from('market_items').select('*').eq('class_id',classId),
     sb.from('avatar_items').select('*').eq('class_id',classId),
-    sb.from('points_log').select('*').eq('class_id',classId).order('created_at',{ascending:false}).limit(25)
+    sb.from('points_log').select('*').eq('class_id',classId).order('created_at',{ascending:false}).limit(25),
+    sb.from('market_item_uses').select('*').eq('class_id',classId).eq('status','pendiente').order('used_at',{ascending:true})
   ]);
+  const pendingUses=_pu||[];
   window._cd={members:members||[],behaviors:behaviors||[],market:market||[],avatars:avatars||[]};
   const slotLabel={fondo:t('slot_bg'),cara:t('slot_face'),sombrero:t('slot_hat'),accesorio:t('slot_acc')};
   const behaviorOpts=(behaviors||[]).slice().sort((a,b)=>b.value-a.value).map(b=>`<option value="${b.id}">${b.value>0?'+':'−'}${Math.abs(b.value)} · ${b.name}</option>`).join('');
@@ -2151,7 +2153,11 @@ async function renderClassDetail(classId){
     return `<div class="activity-item"><div class="activity-left"><div class="activity-dot ${l.delta<0?'out':''}">${l.delta<0?'−':'+'}</div><div><div class="activity-main">${s?esc(s.profiles.name):'—'} · ${esc(l.reason)}</div><div class="activity-date">${new Date(l.created_at).toLocaleDateString(state.lang==='en'?'en-GB':'es-ES')}</div></div></div><div class="activity-points ${l.delta<0?'minus-p':'plus-p'}">${l.delta>0?'+':''}${l.delta}</div></div>`;
   }).join('')||`<div class="empty-note">${t('no_movements')}</div>`;
 
-  const tabsHtml=`<div class="teacher-tabs">${CLASS_TABS.map(tb=>`<button class="teacher-tab ${activeTab===tb.key?'active':''}" data-tab="${tb.key}" onclick="switchClassTab('${tb.key}')">${ICON(tb.icon)}${t(tb.label)}</button>`).join('')}</div>`;
+  const pendingHtml=pendingUses.length?`<div class="pending-box"><h3>${t('pending_uses_t')}</h3><div class="small-muted" style="margin-bottom:10px">${t('pending_uses_p')}</div>${pendingUses.map(u=>{
+    const s=(members||[]).find(m=>m.student_id===u.student_id);
+    return `<div class="list-card"><div class="list-card-icon">${ICON('i-gift')}</div><div class="list-card-body"><div class="list-card-name">${s?esc(s.profiles.name):'—'} · ${esc(u.item_name)}</div><div class="list-card-meta">${new Date(u.used_at).toLocaleString(state.lang==='en'?'en-GB':'es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div><div class="list-card-actions"><button class="btn btn-primary" style="padding:8px 12px;font-size:12px" onclick="resolveUse('${u.id}','hecho','${classId}')">✓ ${t('mark_done_btn')}</button><button class="btn btn-light" style="padding:8px 12px;font-size:12px" onclick="resolveUse('${u.id}','devuelto','${classId}')">↩ ${t('return_btn')}</button></div></div>`;
+  }).join('')}</div>`:'';
+  const tabsHtml=`<div class="teacher-tabs">${CLASS_TABS.map(tb=>`<button class="teacher-tab ${activeTab===tb.key?'active':''}" data-tab="${tb.key}" onclick="switchClassTab('${tb.key}')">${ICON(tb.icon)}${t(tb.label)}${tb.key==='rewards'&&pendingUses.length?`<span class="tab-count" title="${pendingUses.length} ${t('rewards_tab_hint')}">${pendingUses.length}</span>`:''}</button>`).join('')}</div>`;
 
   const heroHtml=classHeroHTML(cls,{
     back:`<button class="btn btn-light" onclick="showDashboard('teacher','classes')">${ICON('i-back')} ${t('my_classes')}</button>`,
@@ -2183,6 +2189,7 @@ async function renderClassDetail(classId){
     </div>
     <div class="tab-panel ${activeTab==='rewards'?'':'hidden'}" data-panel="rewards">
       <div class="panel"><div class="panel-title"><h2>${t('rewards_panel')}</h2></div>
+        ${pendingHtml}
         ${marketRows}
         <div class="add-card">
           <div class="add-card-head">${t('add_reward_btn')}</div>
@@ -2351,6 +2358,13 @@ async function addMarketItem(classId){
   await sb.from('market_items').insert({ class_id:classId, name, cost, destacado });
   renderTeacher('classdetail', classId);
 }
+async function resolveUse(useId, action, classId){
+  const { error } = await sb.rpc('resolve_market_use',{ p_use:useId, p_action:action });
+  if(error) return toast(error.message);
+  toast(t(action==='hecho'?'use_done_toast':'use_returned_toast'));
+  state.teacherClassTab='rewards';
+  renderTeacher('classdetail', classId);
+}
 async function deleteRow(table,id,classId){
   await sb.from(table).delete().eq('id',id);
   renderTeacher('classdetail', classId);
@@ -2470,12 +2484,13 @@ async function renderStudentClassDetail(classId){
   state.studentClassId=classId;
   const activeTab=state.studentClassTab||'market';
   const cls=state.myClasses.find(x=>x.id===classId);
-  const [{data:market},{data:avatars},{data:myMarketInv},{data:myAvInv},{data:log}] = await Promise.all([
+  const [{data:market},{data:avatars},{data:myMarketInv},{data:myAvInv},{data:log},{data:myUses}] = await Promise.all([
     sb.from('market_items').select('*').eq('class_id',classId),
     sb.from('avatar_items').select('*').eq('class_id',classId),
     state.preview ? { data:[...state.preview.ownedM].map(([item_id,quantity])=>({item_id,quantity})) } : sb.from('student_market_inventory').select('item_id,quantity').eq('student_id',state.profile.id),
     state.preview ? { data:[...state.preview.ownedA].map(item_id=>({item_id})) } : sb.from('student_avatar_inventory').select('item_id').eq('student_id',state.profile.id),
-    state.preview ? { data:[] } : sb.from('points_log').select('*').eq('class_id',classId).eq('student_id',state.profile.id).order('created_at',{ascending:false}).limit(50)
+    state.preview ? { data:[] } : sb.from('points_log').select('*').eq('class_id',classId).eq('student_id',state.profile.id).order('created_at',{ascending:false}).limit(50),
+    state.preview ? { data:state.preview.uses||[] } : sb.from('market_item_uses').select('*').eq('class_id',classId).eq('student_id',state.profile.id).order('used_at',{ascending:false}).limit(10)
   ]);
   const total=cls?cls.points||0:0;
   const marketList=market||[], avatarList=(avatars||[]).filter(a=>a.en_tienda!==false);
@@ -2498,7 +2513,9 @@ async function renderStudentClassDetail(classId){
     else items=marketList.map(cardMarket);
     return items.join('') || `<div class="empty-note">${t('nothing_here')}</div>`;
   }
-  const redeemedRows=redeemedItems.map(m=>`<div class="list-card"><div class="list-card-icon">${ICON('i-gift')}</div><div class="list-card-body"><div class="list-card-name">${m.name}</div><div class="list-card-meta"><span class="pill">${m.cost} pts</span></div></div><div class="inv-qty" title="${t('quantity_word')}">×${ownedM.get(m.id)}</div></div>`).join('')||`<div class="empty-note">${t('no_redeemed')}</div>`;
+  const redeemedRows=redeemedItems.map(m=>`<div class="list-card"><div class="list-card-icon">${ICON('i-gift')}</div><div class="list-card-body"><div class="list-card-name">${m.name}</div><div class="list-card-meta"><span class="pill">${m.cost} pts</span></div></div><div class="inv-qty" title="${t('quantity_word')}">×${ownedM.get(m.id)}</div><button class="btn btn-primary" style="padding:8px 14px;font-size:12px;flex:none" onclick="confirmUseReward('${m.id}')">${t('use_btn')}</button></div>`).join('')||`<div class="empty-note">${t('no_redeemed')}</div>`;
+  const usesRows=(myUses||[]).length?`<div class="panel-title" style="margin-top:22px"><h2 style="font-size:17px">${t('recent_uses')}</h2></div>${(myUses||[]).map(u=>`<div class="list-card"><div class="list-card-icon">${ICON('i-gift')}</div><div class="list-card-body"><div class="list-card-name">${esc(u.item_name)}</div><div class="list-card-meta">${new Date(u.used_at).toLocaleString(state.lang==='en'?'en-GB':'es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div><span class="use-status ${u.status}">${t(u.status==='hecho'?'use_done':u.status==='devuelto'?'use_returned':'use_pending')}</span></div>`).join('')}`:'';
+  window._myRewardNames=Object.fromEntries(redeemedItems.map(m=>[m.id,m.name]));
 
   const heroHtml=classHeroHTML(cls,{
     back:`<button class="btn btn-light" onclick="showDashboard('student','classes')">${ICON('i-back')} ${t('my_classes_student')}</button>`,
@@ -2523,7 +2540,7 @@ async function renderStudentClassDetail(classId){
       <div class="panel"><div class="panel-title"><h2>${t('points_history')}</h2></div>${activityHTML(log)}</div>
     </div>
     <div class="tab-panel student-tab-panel ${activeTab==='redeemed'?'':'hidden'}" data-panel="redeemed">
-      <div class="panel"><div class="panel-title"><h2>${t('my_rewards_panel')}</h2></div>${redeemedRows}</div>
+      <div class="panel"><div class="panel-title"><h2>${t('my_rewards_panel')}</h2></div>${redeemedRows}${usesRows}</div>
     </div>
     <div style="display:${state.preview?'none':'flex'};justify-content:center;margin-top:26px">
       <button class="btn btn-light" style="font-size:12px;padding:9px 14px" onclick="confirmLeaveClass('${classId}','${(cls?cls.name:'').replace(/'/g,"\\'")}')">Salir del aula</button>
@@ -2552,6 +2569,28 @@ async function buyMarket(itemId){
   if(error) return toast(error.message);
   toast(t('reward_redeemed_toast'));
   await loadMyClasses(); renderStudentClassDetail(state.studentClassId);
+}
+function confirmUseReward(itemId){
+  const name=(window._myRewardNames||{})[itemId]||'';
+  modal(t('use_confirm_t'), `<div class="form">
+    <p class="small-muted">${t('use_confirm_p').replace('{name}',esc(name))}</p>
+    <button class="btn btn-primary" onclick="useReward('${itemId}')">${t('use_confirm_yes')}</button>
+    <button class="btn btn-light" onclick="closeModal()">${t('cancel_btn')}</button>
+  </div>`);
+}
+async function useReward(itemId){
+  closeModal();
+  if(state.preview){
+    const q=state.preview.ownedM.get(itemId)||0; if(q<1) return;
+    state.preview.ownedM.set(itemId,q-1);
+    state.preview.uses=[{item_name:(window._myRewardNames||{})[itemId]||'',status:'pendiente',used_at:new Date().toISOString()},...(state.preview.uses||[])].slice(0,10);
+    toast(t('used_toast')+' (modo prueba: no se guarda)');
+    return renderStudentClassDetail(state.studentClassId);
+  }
+  const { error } = await sb.rpc('use_market_item',{ p_item:itemId });
+  if(error) return toast(error.message);
+  toast(t('used_toast'));
+  renderStudentClassDetail(state.studentClassId);
 }
 async function buyAvatar(itemId){
   if(state.preview) return previewBuy('avatar_items', itemId, 'ownedA', t('skin_unlocked_toast'));
